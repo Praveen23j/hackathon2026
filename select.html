@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Location - Smart Crowd Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            margin-right: 15px;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #e0e0e0;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .username {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        /* MODIFIED FOR PLACES API — Input styling for autocomplete */
+        input[type="text"],
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+            transition: border-color 0.3s;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* ADDED FOR PLACES API — Selected place display */
+        .selected-place-display {
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .selected-place-display.visible {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .selected-place-display .place-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .selected-place-display .clear-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .selected-place-display .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .date-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .date-btn {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .date-btn:hover {
+            border-color: #667eea;
+            background: #f5f5ff;
+        }
+
+        .date-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button[type="submit"],
+        button[type="button"] {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button[type="submit"] {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button[type="button"] {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        button[type="button"]:hover {
+            background: #e0e0e0;
+        }
+
+        .info-box {
+            background: #f5f5ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        /* Top 5 Spots Panel */
+        .top5-panel {
+            margin-top: 25px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        .top5-panel.visible {
+            display: block;
+        }
+
+        .top5-heading {
+            font-size: 17px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top5-heading .badge {
+            background: linear-gradient(135deg, #ff9a00, #ff6a00);
+            color: white;
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .spot-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8f9ff;
+            border: 1.5px solid #e8ebf7;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spot-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 4px 0 0 4px;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .spot-card:hover {
+            transform: translateX(4px);
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+        }
+
+        .spot-card:hover::before {
+            opacity: 1;
+        }
+
+        .spot-rank {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .spot-icon {
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .spot-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .spot-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .spot-meta {
+            font-size: 11px;
+            color: #888;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .spot-meta .stars {
+            color: #FF9800;
+            font-weight: 600;
+        }
+
+        .spot-meta .dist {
+            color: #667eea;
+        }
+
+        .spot-desc {
+            font-size: 11.5px;
+            color: #777;
+            margin-top: 3px;
+            line-height: 1.4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .spot-arrow {
+            color: #bbb;
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: color 0.2s;
+        }
+
+        .spot-card:hover .spot-arrow {
+            color: #667eea;
+        }
+
+        /* ADDED FOR PLACES API — Loading spinner and photo */
+        .top5-loading {
+            text-align: center;
+            padding: 15px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .top5-loading .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #e0e0e0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spot-photo {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <div>
+                <h1>Select Location & Date</h1>
+                <p class="username" id="welcomeMsg"></p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            💡 Search any tourist destination in India and check crowd levels
+        </div>
+
+        <form id="selectForm">
+            <!-- MODIFIED FOR PLACES API — Text input with autocomplete instead of dropdown -->
+            <div class="form-group">
+                <label for="locationInput">📍 Search Tourist Destination</label>
+                <input type="text" id="locationInput"
+                    placeholder="Type any place in India... (e.g., Jaipur, Goa, Varanasi)" autocomplete="off">
+                <!-- ADDED FOR PLACES API — Shows selected place name after autocomplete -->
+                <div class="selected-place-display" id="selectedPlaceDisplay">
+                    <span class="place-text">
+                        <span>✓</span>
+                        <span id="selectedPlaceText"></span>
+                    </span>
+                    <button type="button" class="clear-btn" onclick="clearSelection()">✕ Change</button>
+                </div>
+                <input type="hidden" id="selectedPlaceName" value="">
+                <input type="hidden" id="selectedPlaceLat" value="">
+                <input type="hidden" id="selectedPlaceLng" value="">
+            </div>
+
+            <!-- Top 5 Best Spots Panel — Now populated dynamically from Places API -->
+            <div class="top5-panel" id="top5Panel">
+                <div class="top5-heading">
+                    🏆 Top 5 Best Spots Nearby <span class="badge">RECOMMENDED</span>
+                </div>
+                <div id="top5List"></div>
+            </div>
+
+            <!-- Date Selection -->
+            <div class="form-group">
+                <label>📅 Select Date</label>
+                <div class="date-options">
+                    <button type="button" class="date-btn" onclick="selectDate(0)">Today</button>
+                    <button type="button" class="date-btn" onclick="selectDate(1)">Tomorrow</button>
+                    <button type="button" class="date-btn" onclick="selectDate(2)">Day After</button>
+                </div>
+                <input type="hidden" id="selectedDate" value="">
+            </div>
+
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="button" onclick="goBack()">Back</button>
+                <button type="submit">Check Crowd →</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ADDED FOR PLACES API — Hidden map div needed for PlacesService -->
+    <div id="hiddenMap" style="display:none;"></div>
+
+    <!-- ADDED FOR PLACES API — Google Maps JS API with Places library -->
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDWPVI_9-Lq1lBSOf0iCeokXU7XwW8UoW0&libraries=places"></script>
+
+    <script>
+        // ADDED FOR PLACES API — State variables
+        let placesService;
+        let selectedPlaceLat = null;
+        let selectedPlaceLng = null;
+        let selectedName = '';
+
+        // Initialize with welcome message
+        document.addEventListener('DOMContentLoaded', function () {
+            const username = localStorage.getItem('username') || 'Guest';
+            document.getElementById('welcomeMsg').textContent = `Welcome, ${username}!`;
+
+            // Set default date selection to "Today"
+            selectDate(0);
+
+            // ADDED FOR PLACES API — Initialize Places Autocomplete
+            initPlacesAutocomplete();
+        });
+
+        // ADDED FOR PLACES API — Initialize Google Places Autocomplete
+        function initPlacesAutocomplete() {
+            const input = document.getElementById('locationInput');
+
+            // Create a hidden map for PlacesService (required by the API)
+            const hiddenMap = new google.maps.Map(document.getElementById('hiddenMap'));
+            placesService = new google.maps.places.PlacesService(hiddenMap);
+
+            // Create Autocomplete instance — restricted to India
+            const autocomplete = new google.maps.places.Autocomplete(input, {
+                componentRestrictions: { country: 'in' },  // India only
+                fields: ['place_id', 'geometry', 'name', 'formatted_address']
+            });
+
+            // Handle when user selects a place from autocomplete dropdown
+            autocomplete.addListener('place_changed', function () {
+                const place = autocomplete.getPlace();
+
+                if (!place.geometry || !place.geometry.location) {
+                    alert('No location found. Please select a place from the suggestions.');
+                    return;
+                }
+
+                // Store selected place details
+                selectedName = place.name;
+                selectedPlaceLat = place.geometry.location.lat();
+                selectedPlaceLng = place.geometry.location.lng();
+
+                // Update hidden fields
+                document.getElementById('selectedPlaceName').value = selectedName;
+                document.getElementById('selectedPlaceLat').value = selectedPlaceLat;
+                document.getElementById('selectedPlaceLng').value = selectedPlaceLng;
+
+                // Show selected place badge
+                document.getElementById('selectedPlaceText').textContent = selectedName;
+                document.getElementById('selectedPlaceDisplay').classList.add('visible');
+
+                // Clear the input (badge shows the selection)
+                input.value = '';
+
+                // Search for nearby top 5 tourist attractions
+                searchNearbyTop5({ lat: selectedPlaceLat, lng: selectedPlaceLng });
+            });
+        }
+
+        // ADDED FOR PLACES API — Clear selection and reset
+        function clearSelection() {
+            selectedName = '';
+            selectedPlaceLat = null;
+            selectedPlaceLng = null;
+            document.getElementById('selectedPlaceName').value = '';
+            document.getElementById('selectedPlaceLat').value = '';
+            document.getElementById('selectedPlaceLng').value = '';
+            document.getElementById('selectedPlaceDisplay').classList.remove('visible');
+            document.getElementById('top5Panel').classList.remove('visible');
+            document.getElementById('locationInput').value = '';
+            document.getElementById('locationInput').focus();
+        }
+
+        // ADDED FOR PLACES API — Search for top 5 tourist attractions near the selected place
+        function searchNearbyTop5(center) {
+            const panel = document.getElementById('top5Panel');
+            const list = document.getElementById('top5List');
+
+            // Show loading state
+            list.innerHTML = '<div class="top5-loading"><span class="spinner"></span>Finding best spots nearby...</div>';
+            panel.classList.add('visible');
+
+            // Perform Nearby Search for tourist attractions
+            const request = {
+                location: center,
+                radius: 15000,  // 15km radius
+                type: 'tourist_attraction',
+                rankBy: google.maps.places.RankBy.PROMINENCE
+            };
+
+            placesService.nearbySearch(request, function (results, status) {
+                if (status === google.maps.places.PlacesServiceStatus.OK && results.length > 0) {
+                    // Sort by rating (highest first), take top 5
+                    results.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+                    const top5 = results.slice(0, 5);
+
+                    list.innerHTML = top5.map((place, i) => {
+                        const rating = place.rating || 0;
+                        const totalRatings = place.user_ratings_total || 0;
+                        const emoji = getPlaceEmoji(place.types);
+                        const dist = getDistanceKm(selectedPlaceLat, selectedPlaceLng, place.geometry.location.lat(), place.geometry.location.lng());
+
+                        // Get photo thumbnail if available
+                        let photoHtml = `<div class="spot-icon">${emoji}</div>`;
+                        if (place.photos && place.photos.length > 0) {
+                            const photoUrl = place.photos[0].getUrl({ maxWidth: 88, maxHeight: 88 });
+                            photoHtml = `<img class="spot-photo" src="${photoUrl}" alt="${place.name}">`;
+                        }
+
+                        const escapedName = place.name.replace(/'/g, "\\'");
+
+                        return `
+                            <div class="spot-card" onclick="goToSpot('${escapedName}')">
+                                <div class="spot-rank">${i + 1}</div>
+                                ${photoHtml}
+                                <div class="spot-details">
+                                    <div class="spot-name">${place.name}</div>
+                                    <div class="spot-meta">
+                                        <span class="stars">★ ${rating.toFixed(1)}</span>
+                                        <span class="dist">📍 ${dist.toFixed(1)} km</span>
+                                        <span>${totalRatings} reviews</span>
+                                    </div>
+                                    <div class="spot-desc">${place.vicinity || ''}</div>
+                                </div>
+                                <div class="spot-arrow">›</div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    list.innerHTML = '<div class="top5-loading">No tourist attractions found nearby. Try a different place.</div>';
+                }
+            });
+        }
+
+        // ADDED FOR PLACES API — Get emoji icon based on Google place types
+        function getPlaceEmoji(types) {
+            if (!types) return '📍';
+            if (types.includes('hindu_temple') || types.includes('place_of_worship')) return '🛕';
+            if (types.includes('museum')) return '🏛️';
+            if (types.includes('park') || types.includes('natural_feature')) return '🌿';
+            if (types.includes('zoo')) return '🦁';
+            if (types.includes('amusement_park')) return '🎢';
+            if (types.includes('aquarium')) return '🐠';
+            if (types.includes('church')) return '⛪';
+            if (types.includes('mosque')) return '🕌';
+            if (types.includes('campground')) return '🏕️';
+            if (types.includes('stadium')) return '🏟️';
+            if (types.includes('shopping_mall')) return '🛍️';
+            if (types.includes('restaurant')) return '🍽️';
+            return '📍';
+        }
+
+        // ADDED FOR PLACES API — Calculate distance (Haversine formula)
+        function getDistanceKm(lat1, lng1, lat2, lng2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        // Navigate to map with the chosen spot highlighted
+        function goToSpot(spotName) {
+            if (!selectedName) {
+                alert('Please select a destination first');
+                return;
+            }
+            const dateVal = document.getElementById('selectedDate').value || new Date().toISOString().split('T')[0];
+            localStorage.setItem('selectedPlace', selectedName);
+            localStorage.setItem('selectedLat', selectedPlaceLat.toString());
+            localStorage.setItem('selectedLng', selectedPlaceLng.toString());
+            localStorage.setItem('selectedDate', dateVal);
+            localStorage.setItem('highlightSpot', spotName);
+            window.location.href = 'map.html';
+        }
+
+        // Handle date selection
+        function selectDate(days) {
+            const date = new Date();
+            date.setDate(date.getDate() + days);
+            const dateStr = date.toISOString().split('T')[0];
+            document.getElementById('selectedDate').value = dateStr;
+            const buttons = document.querySelectorAll('.date-btn');
+            buttons.forEach((btn, index) => {
+                if (index === days) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Handle form submission
+        document.getElementById('selectForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // MODIFIED FOR PLACES API — Check if a place was selected via autocomplete
+            if (!selectedName || !selectedPlaceLat || !selectedPlaceLng) {
+                alert('Please search and select a tourist destination from the suggestions');
+                return;
+            }
+
+            const dateVal = document.getElementById('selectedDate').value;
+
+            // Store selection in localStorage for use in map.html
+            localStorage.setItem('selectedPlace', selectedName);
+            localStorage.setItem('selectedLat', selectedPlaceLat.toString());
+            localStorage.setItem('selectedLng', selectedPlaceLng.toString());
+            localStorage.setItem('selectedDate', dateVal);
+
+            // Redirect to map.html
+            window.location.href = 'map.html';
+        });
+
+        // Handle back button
+        function goBack() {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>
